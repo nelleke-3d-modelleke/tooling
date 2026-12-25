@@ -28,7 +28,7 @@ ENV HOME=/home/nelleke PATH=/opt/blender/bin:/usr/local/sbin:/usr/local/bin:/usr
 RUN ln -s /opt/freecad /tmp/.mount_freecad && mkdir -p /home/nelleke/.cache /home/nelleke/Programming \
  && ln -s /opt/blender /home/nelleke/.cache/klussen-render && chmod -R a+rwX /home/nelleke && chmod a+w /etc/passwd
 COPY gedeeld /opt/gedeeld
-COPY image/taak image/inkleuren_start.py image/controle.py /opt/nelleke/
+COPY image/taak image/inkleuren_start.py image/controle.py image/scene.py /opt/nelleke/
 WORKDIR /werk
 ENTRYPOINT ["/opt/nelleke/taak"]
 CMD ["help"]

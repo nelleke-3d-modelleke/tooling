@@ -1,5 +1,7 @@
 # Tooling
 
+<a href="https://nelleke-3d-modelleke.github.io/"><img src="https://raw.githubusercontent.com/nelleke-3d-modelleke/.github/main/profile/beeld/logo.png" align="right" width="130" alt="Nelleke 3D Modelleke"></a>
+
 Eén Docker-image met alles om de [modellen van Nelleke 3D-modelleke](https://github.com/nelleke-3d-modelleke) te bouwen, in te kleuren en te renderen. FreeCAD of Blender installeren is niet nodig.
 
 ## Gebruik
@@ -15,8 +17,8 @@ SAMPLES=24 tooling/nelleke oude-station renders       # alle vaste beelden
 tooling/nelleke oude-station shell                    # zelf rondkijken
 ```
 
-- Bouw altijd eerst: een render gebruikt `renders/scene.npz`, dat bij het bouwen ontstaat en niet in de repo staat.
-- `bouw` overschrijft `model/*.FCStd` in jouw kopie.
+- **Het FreeCAD-bestand is de bron.** Iets gewijzigd in FreeCAD? `nelleke <map> scene` leest `model/*.FCStd` opnieuw in, daarna kloppen `render` en `renders` met je wijziging. Doe dit ook de eerste keer na het klonen.
+- `bouw` maakt het model opnieuw uit de scripts en **overschrijft** `model/*.FCStd`. Wijzigingen die je met de hand in FreeCAD deed, ben je dan kwijt.
 - Binnen de container heet de map van het model `/werk`. Renderen gebeurt op de processor.
 - De hele Sint-Gertrudiskerk: `KERK=1 tooling/nelleke peperbus bouw`.
 - `renders` werkt niet bij `peperbus`, `gevangenpoort` en `markiezenhof`; gebruik daar `render --camera ...`.

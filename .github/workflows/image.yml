@@ -36,6 +36,8 @@ jobs:
         run: |
           for f in $(git -C m diff --name-only -- '*.FCStd'); do
             git -C m show "HEAD:$f" > m/oud.FCStd; ./nelleke m controle model oud.FCStd "$f"; n=1; done; rm -f m/oud.FCStd; [ -n "${n:-}" ]
+      - name: FreeCAD-bestand als bron inlezen
+        run: ./nelleke m scene
       - name: Proefrender
         run: ./nelleke m render --samples 8 --formaat 480x320 --uit /werk/proef.png > render.log 2>&1 || { tail -40 render.log; exit 1; }
       - run: ./nelleke m controle beeld proef.png
