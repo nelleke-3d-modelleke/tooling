@@ -1,0 +1,50 @@
+name: image
+on:
+  push: {branches: [main], paths-ignore: ['README.md']}
+  workflow_dispatch:
+permissions: {contents: read, packages: write}
+concurrency: {group: image, cancel-in-progress: true}
+env: {IMAGE: ghcr.io/nelleke-3d-modelleke/tooling}
+jobs:
+  bouw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - run: docker build -t "$IMAGE:${{ github.sha }}" .
+      - run: docker run --rm --user 12345:12345 "$IMAGE:${{ github.sha }}" versies
+      - run: docker push -q "$IMAGE:${{ github.sha }}" && docker image ls "$IMAGE"
+  # elk model echt opnieuw bouwen, inkleuren en renderen
+  test:
+    needs: bouw
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: {model: [peperbus, gevangenpoort, markiezenhof, oude-stadhuis, spuihuis, ravelijn, de-maagd, nedalco-schoorsteen, gouvernement, thalia, oude-station]}
+    env: {NELLEKE_IMAGE: "ghcr.io/nelleke-3d-modelleke/tooling:${{ github.sha }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 "https://github.com/nelleke-3d-modelleke/${{ matrix.model }}" m
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - run: docker pull -q "$NELLEKE_IMAGE"
+      - name: Bouwen en inkleuren
+        run: ./nelleke m bouw
+      - name: Zelfde onderdelen als het gepubliceerde model
+        run: |
+          for f in $(git -C m diff --name-only -- '*.FCStd'); do
+            git -C m show "HEAD:$f" > m/oud.FCStd; ./nelleke m controle model oud.FCStd "$f"; n=1; done; rm -f m/oud.FCStd; [ -n "${n:-}" ]
+      - name: Proefrender
+        run: ./nelleke m render --samples 8 --formaat 480x320 --uit /werk/proef.png > render.log 2>&1 || { tail -40 render.log; exit 1; }
+      - run: ./nelleke m controle beeld proef.png
+      - uses: actions/upload-artifact@v4
+        with: {name: "proef-${{ matrix.model }}", path: m/proef.png, retention-days: 14}
+  # pas 'latest' als alle modellen goed gaan
+  uitgeven:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - run: docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE:${{ github.sha }}"

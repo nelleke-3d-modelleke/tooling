@@ -1,0 +1,7 @@
+--extra-index-url https://download.blender.org/pypi/
+bpy==4.5.18
+numpy==1.26.4
+scipy
+shapely==2.1.2
+matplotlib
+pillow

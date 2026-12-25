@@ -1,0 +1,7 @@
+#!/bin/sh
+# nelleke <map van het model> <opdracht> [opties]     zonder argumenten: uitleg
+I=${NELLEKE_IMAGE:-ghcr.io/nelleke-3d-modelleke/tooling:latest}
+[ $# -gt 0 ] || exec docker run --rm "$I" help
+M=$(cd "$1" 2>/dev/null && pwd) || { echo "Map niet gevonden: $1" >&2; exit 1; }
+shift; [ -t 0 ] && T=-it || T=
+exec docker run --rm --init $T --user "$(id -u):$(id -g)" -e SAMPLES -e KERK -e NAAM -e UIT -e LICHT -e ZONDER_KLEUR -v "$M:/werk" "$I" "$@"

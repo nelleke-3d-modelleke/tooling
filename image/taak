@@ -1,0 +1,36 @@
+#!/bin/bash
+# Opdrachten binnen de container; /werk = de map van een model.
+set -euo pipefail
+[ -e /tmp/.mount_freecad ] || ln -s /opt/freecad /tmp/.mount_freecad
+# inkleuren.py zoekt het model in ~/Programming/<naam>
+if [ -f scripts/inkleuren.py ]; then
+  n=$(grep -oE 'Programming/[a-z0-9-]+' scripts/inkleuren.py | head -1 | cut -d/ -f2); [ -z "$n" ] || ln -sfn "$PWD" "$HOME/Programming/$n"
+fi
+heeft() { [ -f "scripts/$1" ] || { echo "Dit model heeft geen scripts/$1" >&2; exit 2; }; }
+kleur() { heeft inkleuren.py; timeout "${TIJD:-1500}" xvfb-run -a -s "-screen 0 1280x960x24" /opt/freecad/AppRun /opt/nelleke/inkleuren_start.py; }
+t=${1:-help}; shift || true
+case "$t" in
+  bouw)      heeft bouw.sh; bash scripts/bouw.sh "$@"; [ -n "${ZONDER_KLEUR:-}" ] || { [ -z "${KERK:-}" ] || export NAAM=Sint-Gertrudiskerk; kleur; } ;;
+  inkleuren) kleur ;;
+  render)    heeft render.sh; bash scripts/render.sh "$@" ;;
+  renders)   heeft renders.sh; bash scripts/renders.sh "$@" ;;
+  controle)  python3 /opt/nelleke/controle.py "$@" ;;
+  python)    exec python3 "$@" ;;
+  freecad-python) PYTHONPATH=/opt/freecad/usr/lib exec /opt/freecad/usr/bin/python "$@" ;;
+  shell)     exec bash "$@" ;;
+  versies)   PYTHONPATH=/opt/freecad/usr/lib /opt/freecad/usr/bin/python -c "import FreeCAD as A,Part;print('FreeCAD','.'.join(A.Version()[:3]),'/ OpenCASCADE',Part.OCC_VERSION)"
+             python3 -c "import bpy,numpy,shapely;print('Blender',bpy.app.version_string,'/ numpy',numpy.__version__,'/ shapely',shapely.__version__)" ;;
+  help)      cat <<'H'
+nelleke <map van het model> <opdracht>
+  bouw               model opnieuw bouwen en inkleuren (overschrijft model/*.FCStd)
+  inkleuren          alleen de kleuren opnieuw zetten
+  render [opties]    een beeld, bv.: render --camera lucht_voor --samples 32 --formaat 1200x800 --uit /werk/renders/proef.png
+  renders            alle vaste beelden (SAMPLES=24 voor een snelle versie)
+  python <script>    Python met Blender, numpy, scipy, shapely en matplotlib
+  freecad-python <script>   de Python van FreeCAD
+  shell              een shell in de container
+  versies            welke versies erin zitten
+H
+             ;;
+  *) echo "Onbekende opdracht: $t (zie: help)" >&2; exit 2 ;;
+esac
