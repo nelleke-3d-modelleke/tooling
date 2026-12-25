@@ -19,7 +19,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 COPY --from=freecad /opt/freecad /opt/freecad
 ARG UV_VERSIE=0.13.8
 COPY image/requirements.txt /opt/requirements.txt
+# BLENDER=0: kleine image zonder Blender, genoeg om een FreeCAD-bestand uit te lezen (taak 'scene')
+ARG BLENDER=1
 RUN curl -fsSL --retry 5 "https://github.com/astral-sh/uv/releases/download/${UV_VERSIE}/uv-x86_64-unknown-linux-gnu.tar.gz" | tar xz -C /usr/local/bin --strip-components=1 \
+ && if [ "$BLENDER" = 0 ]; then sed -i '/bpy\|blender/d' /opt/requirements.txt; fi \
  && export UV_PYTHON_INSTALL_DIR=/opt/python UV_CACHE_DIR=/tmp/uv \
  && uv venv -q --python 3.11 /opt/blender && uv pip install -q --python /opt/blender/bin/python -r /opt/requirements.txt \
  && rm -rf /tmp/uv && chmod -R a+rX /opt/python /opt/blender
