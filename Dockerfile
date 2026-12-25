@@ -26,7 +26,7 @@ RUN curl -fsSL --retry 5 "https://github.com/astral-sh/uv/releases/download/${UV
 ENV HOME=/home/nelleke PATH=/opt/blender/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PYTHONDONTWRITEBYTECODE=1 LANG=C.UTF-8 XDG_RUNTIME_DIR=/tmp
 # De scripts in de modelrepo's zoeken FreeCAD en Blender op deze twee plekken
 RUN ln -s /opt/freecad /tmp/.mount_freecad && mkdir -p /home/nelleke/.cache /home/nelleke/Programming \
- && ln -s /opt/blender /home/nelleke/.cache/klussen-render && chmod -R a+rwX /home/nelleke
+ && ln -s /opt/blender /home/nelleke/.cache/klussen-render && chmod -R a+rwX /home/nelleke && chmod a+w /etc/passwd
 COPY gedeeld /opt/gedeeld
 COPY image/taak image/inkleuren_start.py image/controle.py /opt/nelleke/
 WORKDIR /werk
