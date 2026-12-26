@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: {model: [peperbus, gevangenpoort, markiezenhof, oude-stadhuis, spuihuis, ravelijn, de-maagd, nedalco-schoorsteen, gouvernement, thalia, oude-station, watertoren, wilhelminakazerne, groot-arsenaal, villa-meilust]}
+      matrix: {model: [peperbus, gevangenpoort, markiezenhof, oude-stadhuis, spuihuis, ravelijn, de-maagd, nedalco-schoorsteen, gouvernement, thalia, oude-station, watertoren, wilhelminakazerne, groot-arsenaal, villa-meilust, dingemansfontein, molen-twee-vrienden]}
     env: {NELLEKE_IMAGE: "ghcr.io/nelleke-3d-modelleke/tooling:${{ github.sha }}"}
     steps:
       - uses: actions/checkout@v4
