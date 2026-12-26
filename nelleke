@@ -2,6 +2,12 @@
 # nelleke <map van het model> <opdracht> [opties]     zonder argumenten: uitleg
 I=${NELLEKE_IMAGE:-ghcr.io/nelleke-3d-modelleke/tooling:latest}
 [ $# -gt 0 ] || exec docker run --rm "$I" help
+if [ "$1" = nieuw ]; then      # nelleke nieuw <map> "<adres>": sjabloon en meetgegevens voor een nieuw gebouw
+  shift; [ $# -ge 2 ] || { echo 'Gebruik: nelleke nieuw <map> "<adres of coordinaten>" [--titel ...] [--straal 100] [--pand nr] [--omtrek "x,y ..."] [--verdwenen]' >&2; exit 1; }
+  H=$(cd "$(dirname "$0")" && pwd); F=$(ls -d /tmp/.mount_freeca* 2>/dev/null | head -1)      # draait FreeCAD (AppImage) al, dan is Docker niet nodig
+  [ -z "$F" ] || [ -n "${NELLEKE_IMAGE:-}" ] || PYTHONUNBUFFERED=1 PYTHONPATH="$F/usr/lib" exec "$F/usr/bin/python" -B "$H/gedeeld/nieuw.py" "$@"
+  mkdir -p "$1" && M=$(cd "$1" && pwd) && shift && exec docker run --rm --init --user "$(id -u):$(id -g)" -v "$M:/werk" "$I" nieuw /werk "$@" --slug "$(basename "$M")"
+fi
 M=$(cd "$1" 2>/dev/null && pwd) || { echo "Map niet gevonden: $1" >&2; exit 1; }
 shift; [ -t 0 ] && T=-it || T=
 exec docker run --rm --init $T --user "$(id -u):$(id -g)" -e SAMPLES -e KERK -e NAAM -e UIT -e LICHT -e ZONDER_KLEUR -v "$M:/werk" "$I" "$@"

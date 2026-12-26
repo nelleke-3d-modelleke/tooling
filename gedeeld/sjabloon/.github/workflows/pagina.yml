@@ -1,0 +1,12 @@
+# Werkt https://nelleke-3d-modelleke.github.io/@SLUG@/ bij zodra het model of de beelden veranderen.
+name: pagina
+on:
+  push:
+    branches: [main]
+    paths: ['model/**', 'renders/**', 'scripts/**', '.github/workflows/pagina.yml']
+  workflow_dispatch:
+concurrency: {group: pages}
+permissions: {contents: read, pages: write, id-token: write}
+jobs:
+  pagina:
+    uses: nelleke-3d-modelleke/nelleke-3d-modelleke.github.io/.github/workflows/gebouw.yml@main

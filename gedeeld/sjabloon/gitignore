@@ -1,0 +1,9 @@
+*.FCBak
+__pycache__/
+model/archief/
+renders/*.npz
+# foto's van derden, bewijs en mails blijven lokaal; alleen de lijst met bronnen gaat mee
+referentie/**
+!referentie/
+!referentie/bronnen.json
+!referentie/RECHTEN.md

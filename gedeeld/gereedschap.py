@@ -190,5 +190,5 @@ def opslaan():
         else: p,t=s_.tessellate(12 if k!='' else 4); a=np.array([tuple(x) for x in p],dtype=np.float32); fc=np.array(t)
         mats,sch=IN.get(k,([App.Matrix()],None)); m=np.array([x.A for x in mats]).reshape(-1,4,4)
         if sch: m[:,:3,:3]*=np.array([tuple(x) for x in sch])[:,None,:]
-        d['v%d'%i]=a; d['f%d'%i]=fc.astype(np.int32); d['m%d'%i]=m; meta.append([k,kl,g])
+        d['v%d'%i]=a; d['f%d'%i]=fc.astype(np.int32); d['m%d'%i]=m; meta.append([k,kl])
     np.savez_compressed(ROOT+'/renders/scene.npz',meta=json.dumps(meta),**d); log('klaar')

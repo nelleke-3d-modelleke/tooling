@@ -59,7 +59,9 @@ def pp(P,y0,y1):
     r=[]
     for g in getattr(P,'geoms',[P]):
         if g.geom_type!='Polygon' or g.area<50: continue
-        w=[Part.makePolygon([V(x,y0,z) for x,z in q.coords]) for q in[g.exterior]+list(g.interiors)]; r.append(Part.Face(w).extrude(V(0,y1-y0,0)))
+        w=[Part.makePolygon([V(x,y0,z) for x,z in q.coords]) for q in[g.exterior]+list(g.interiors)]; F=Part.Face(w)
+        if abs(F.Area-g.area)>.01*g.area+2: print('VLAK FOUT',round(F.Area),round(g.area),g.bounds)
+        r.append(F.extrude(V(0,y1-y0,0)))
     return comp(r)
 def bpv(w,ztop,h,zb,rond=False): return Polygon([(p.x,p.z) for p in boog(w,ztop,h,zb,rond=rond).discretize(90)])
 def ringen(P,maten):

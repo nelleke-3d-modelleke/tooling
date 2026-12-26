@@ -23,6 +23,19 @@ tooling/nelleke oude-station shell                    # zelf rondkijken
 - De hele Sint-Gertrudiskerk: `KERK=1 tooling/nelleke peperbus bouw`.
 - `renders` werkt niet bij `peperbus`, `gevangenpoort` en `markiezenhof`; gebruik daar `render --camera ...`.
 
+## Nieuw gebouw beginnen
+```sh
+tooling/nelleke nieuw mijn-gebouw "Dorpsstraat 28 Ossendrecht"      # adres, coördinaten of "rijksmonument 517119"
+tooling/nelleke mijn-gebouw bronnen zoek                            # foto's op Wikimedia Commons, met maker en licentie
+tooling/nelleke mijn-gebouw passen foto.jpg punten.json             # standpunt van een foto terugrekenen en maten aflezen
+tooling/nelleke mijn-gebouw bronnen controle                        # is van elke bron vastgelegd wat mag?
+```
+
+- Je krijgt een map met een blokmodel op de juiste plek, hoogte uit de laserscan (AHN), luchtfoto's, buurpanden (3DBAG), camera's en een bronnenlijst. Alleen voor adressen in Nederland.
+- Hoort het gebouw bij een groter pand, geef dan de omtrek mee: `--omtrek "x,y x,y ..."` in RD-coördinaten.
+- `referentie/bronnen.json` en `RECHTEN.md` leggen per bron maker, licentie, versie, ophaaldatum en gebruik vast. Foto's van anderen blijven op je eigen computer.
+- De hele werkwijze staat in [`.claude/skills/nieuw-gebouw`](.claude/skills/nieuw-gebouw/SKILL.md), ook leesbaar zonder Claude. Overal gebruiken in Claude Code: `ln -s "$PWD/tooling/.claude/skills/nieuw-gebouw" ~/.claude/skills/`.
+
 ## Wat zit erin
 | | |
 |---|---|
@@ -35,7 +48,7 @@ tooling/nelleke oude-station shell                    # zelf rondkijken
 - `gedeeld/` – hulpscripts als basis voor een nieuw gebouw (in het image: `/opt/gedeeld`). Elke modelrepo houdt een eigen kopie, zodat een wijziging hier geen bestaand model verandert.
 
 ## Controle
-Bij elke wijziging bouwt GitHub Actions het image en daarna alle elf modellen: zelfde onderdelen als het gepubliceerde model, ingekleurd, en een proefrender die niet leeg is. Alleen als alles slaagt, wordt het image `latest`.
+Bij elke wijziging bouwt GitHub Actions het image en daarna alle modellen: zelfde onderdelen als het gepubliceerde model, ingekleurd, en een proefrender die niet leeg is. Alleen als alles slaagt, wordt het image `latest`.
 
 Zelf bouwen: `docker build -t tooling .` en dan `NELLEKE_IMAGE=tooling ./nelleke ...`.
 

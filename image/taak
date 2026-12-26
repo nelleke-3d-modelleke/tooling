@@ -17,6 +17,9 @@ case "$t" in
   render)    heeft render.sh; bash scripts/render.sh "$@" ;;
   renders)   heeft renders.sh; bash scripts/renders.sh "$@" ;;
   scene)     PYTHONPATH=/opt/freecad/usr/lib /opt/freecad/usr/bin/python /opt/nelleke/scene.py . ;;
+  nieuw)     exec python3 -B /opt/gedeeld/nieuw.py "$@" ;;
+  bronnen)   heeft bronnen.py; exec python3 -B scripts/bronnen.py "$@" ;;
+  passen)    heeft passen.py; exec python3 -B scripts/passen.py "$@" ;;
   controle)  python3 /opt/nelleke/controle.py "$@" ;;
   python)    exec python3 "$@" ;;
   freecad-python) PYTHONPATH=/opt/freecad/usr/lib exec /opt/freecad/usr/bin/python "$@" ;;
@@ -24,12 +27,15 @@ case "$t" in
   versies)   PYTHONPATH=/opt/freecad/usr/lib /opt/freecad/usr/bin/python -c "import FreeCAD as A,Part;print('FreeCAD','.'.join(A.Version()[:3]),'/ OpenCASCADE',Part.OCC_VERSION)"
              python3 -c "import bpy,numpy,shapely;print('Blender',bpy.app.version_string,'/ numpy',numpy.__version__,'/ shapely',shapely.__version__)" ;;
   help)      cat <<'H'
+nelleke nieuw <map> "<adres>"     nieuw gebouw beginnen: sjabloon, meetgegevens en bronnenlijst
 nelleke <map van het model> <opdracht>
   bouw               model opnieuw bouwen en inkleuren (overschrijft model/*.FCStd)
   scene              renders/scene.npz opnieuw uit model/*.FCStd halen, na een wijziging in FreeCAD
   inkleuren          alleen de kleuren opnieuw zetten
   render [opties]    een beeld, bv.: render --camera lucht_voor --samples 32 --formaat 1200x800 --uit /werk/renders/proef.png
   renders            alle vaste beelden (SAMPLES=24 voor een snelle versie)
+  bronnen [taak]     bronnen en rechten: zoek, commons, url, gebruik, controle, lijst (bronnen --help)
+  passen [...]       standpunt van een foto uitrekenen en maten aflezen (passen --help)
   python <script>    Python met Blender, numpy, scipy, shapely en matplotlib
   freecad-python <script>   de Python van FreeCAD
   shell              een shell in de container
