@@ -29,7 +29,8 @@ def vind(s, R='.'):
         a, b = map(float, m.groups())
         if a < 100: return s, *rd(a, b), a, b
         return s, a, b, *wgs(a, b)
-    D = json.loads(get('https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?' + q(dict(q=s, rows=5, fl='weergavenaam,type,centroide_rd,centroide_ll,score'))))['response']['docs']
+    zoek = lambda **k: json.loads(get('https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?' + q(dict(q=s, rows=5, fl='weergavenaam,type,centroide_rd,centroide_ll,score', **k))))['response']['docs']
+    nr = re.search(r'[A-Za-z]\s+(\d+)', s); D = (zoek(fq='type:adres AND huisnummer:' + nr.group(1)) if nr else []) or zoek()      # met huisnummer: liever het adres dan de straat
     if not D: sys.exit('Geen plek gevonden voor: ' + s)
     for d in D: print('  %s (%s)' % (d['weergavenaam'], d['type']))
     g = lambda t: tuple(map(float, re.findall(r'[\d.]+', t))); x, y = g(D[0]['centroide_rd']); lo, la = g(D[0]['centroide_ll'])

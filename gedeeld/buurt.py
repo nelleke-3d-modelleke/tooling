@@ -32,7 +32,7 @@ for n,o in enumerate(B):
                     c=np.array(shapely.geometry.polygon.orient(d).exterior.coords)[:3]; D.append([a[0]+q[0]*u+q[1]*w for q in c]); K.append(0 if t=='WallSurface' else 2 if nrm[2]>.96 else 1); I.append(n)
 # gemene muren die tegen het eigen pand liggen weglaten (die staan al in het model)
 om=shapely.Polygon(PLEK['omtrek']).buffer(0); EIG=om.boundary; r_=PLEK['straal']-12
-D=np.array(D,np.float32).reshape(-1,3,3); K=np.array(K,int); I=np.array(I,int); weg=np.array([k==0 and all(EIG.distance(shapely.Point(*p[:2]))<.45 for p in t) for t,k in zip(D,K)],bool); print('gemene muren weg',weg.sum()); D,K,I=D[~weg],K[~weg],I[~weg]
+D=np.array(D,np.float32).reshape(-1,3,3); K=np.array(K,int); I=np.array(I,int); weg=np.array([k==0 and t[:,2].max()<PLEK.get('gemeen_tot',99) and all(EIG.distance(shapely.Point(*p[:2]))<.45 for p in t) for t,k in zip(D,K)],bool); print('gemene muren weg',weg.sum()); D,K,I=D[~weg],K[~weg],I[~weg]
 np.savez_compressed(R+'/lokaal/buurt.npz',t=D,k=np.array(K,np.uint8),i=np.array(I,np.uint16)); print(len(D),'driehoeken buurpanden')
 # bomen: hoogste punten in de laserhoogte boven maaiveld, buiten de panden
 from scipy import ndimage
@@ -40,4 +40,5 @@ dak=shapely.union_all([shapely.Polygon(t[:,:2]).buffer(.4) for t in D[K!=0]]); g
 h_=ndimage.median_filter(h_,5); q=(h_==ndimage.maximum_filter(h_,15))&(h_>3.5); uit=[]
 for x,y,z,mm in sorted(zip(X[q],Y[q],h_[q],m[q]-N),key=lambda b:-b[2]):
     if all(np.hypot(x-a[0],y-a[1])>.28*(z+a[2])*.8+1. for a in uit): uit.append((x,y,z,mm))
+uit+=[tuple(q) for q in PLEK.get('bomen',[])]      # bomen die de laser mist (kaal of te ijl)
 np.save(R+'/lokaal/bomen.npy',np.array(uit).reshape(-1,4)); print(len(uit),'bomen')
