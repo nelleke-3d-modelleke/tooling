@@ -24,7 +24,7 @@ ARG BLENDER=1
 RUN curl -fsSL --retry 5 "https://github.com/astral-sh/uv/releases/download/${UV_VERSIE}/uv-x86_64-unknown-linux-gnu.tar.gz" | tar xz -C /usr/local/bin --strip-components=1 \
  && if [ "$BLENDER" = 0 ]; then sed -i '/bpy\|blender/d' /opt/requirements.txt; fi \
  && export UV_PYTHON_INSTALL_DIR=/opt/python UV_CACHE_DIR=/tmp/uv \
- && uv venv -q --python 3.11 /opt/blender && uv pip install -q --python /opt/blender/bin/python -r /opt/requirements.txt \
+ && uv venv -q --python 3.11 /opt/blender && for i in 1 2 3 4 5 6; do uv pip install -q --python /opt/blender/bin/python -r /opt/requirements.txt && break; [ $i = 6 ] && exit 1; echo "poging $i mislukt, blender.org weigert soms even"; sleep 45; done \
  && rm -rf /tmp/uv && chmod -R a+rX /opt/python /opt/blender
 ENV HOME=/home/nelleke PATH=/opt/blender/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PYTHONDONTWRITEBYTECODE=1 LANG=C.UTF-8 XDG_RUNTIME_DIR=/tmp
 # De scripts in de modelrepo's zoeken FreeCAD en Blender op deze twee plekken
